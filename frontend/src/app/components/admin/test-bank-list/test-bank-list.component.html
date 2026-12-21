@@ -418,6 +418,7 @@
             </span>
           </div>
 
+          <button class="btn-datasets-full" [routerLink]="['/admin/testbanks', bank._id, 'usage']">آزمون‌های استفاده‌کننده از این بانک ←</button>
           <button class="btn-datasets-full" (click)="goToDatasets(bank)">
             <svg width="16" height="16" fill="none" viewBox="0 0 24 24"
                  stroke="currentColor" stroke-width="2">
@@ -509,6 +510,7 @@
               </td>
               <td>
                 <div class="cell-acts">
+                  <button class="act-btn" [routerLink]="['/admin/testbanks', bank._id, 'usage']" title="آزمون‌های مرتبط" aria-label="آزمون‌های مرتبط">▤</button>
                   <button class="act-btn act-dataset" (click)="goToDatasets(bank)" title="دیتاست‌ها">
                     <svg width="15" height="15" fill="none" viewBox="0 0 24 24"
                          stroke="currentColor" stroke-width="2">

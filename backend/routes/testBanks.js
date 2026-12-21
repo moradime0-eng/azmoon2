@@ -7,6 +7,8 @@ const multer   = require('multer');
 
 const TestBank       = require('../models/TestBank');
 const Dataset        = require('../models/Dataset');
+const Test           = require('../models/Test');
+const adminOnly      = require('../middleware/adminOnly');
 const authMiddleware = require('../middleware/auth');
 
 const { getPaginationParams, buildPaginationMeta } = require('../utils/helpers');
@@ -385,6 +387,45 @@ router.get('/', authMiddleware, async (req, res, next) => {
     });
 
     return res.json({ success: true, testBanks: result, pagination: buildPaginationMeta(total, page, limit) });
+  } catch (error) { next(error); }
+});
+
+// The existing data model stores a single bank reference, not per-question
+// provenance. Report the reference as such rather than guessing usage counts.
+router.get('/:id/usage', authMiddleware, adminOnly, async (req, res, next) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(400).json({ success: false, message: 'شناسه نامعتبر است' });
+    }
+    const bank = await TestBank.findById(req.params.id).select('title').lean();
+    if (!bank) return res.status(404).json({ success: false, message: 'بانک سوال یافت نشد' });
+    const bankId = new mongoose.Types.ObjectId(req.params.id);
+    const base = { testBankId: bankId };
+    const filter = { ...base };
+    const search = String(req.query.search || '').trim().slice(0, 100);
+    if (search) filter.title = { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, (character) => '\\' + character), $options: 'i' };
+    if (req.query.status === 'active') filter.isActive = { $ne: false };
+    else if (req.query.status === 'inactive') filter.isActive = false;
+    else if (req.query.status && req.query.status !== 'all') {
+      return res.status(400).json({ success: false, message: 'وضعیت نامعتبر است' });
+    }
+    const page = Math.max(1, Math.min(100000, parseInt(req.query.page, 10) || 1));
+    const limit = Math.max(1, Math.min(50, parseInt(req.query.limit, 10) || 10));
+    const order = req.query.sortOrder === 'asc' ? 1 : -1;
+    const [total, active, filtered, tests] = await Promise.all([
+      Test.countDocuments(base),
+      Test.countDocuments({ ...base, isActive: { $ne: false } }),
+      Test.countDocuments(filter),
+      Test.aggregate([
+        { $match: filter },
+        { $sort: { createdAt: order, _id: order } },
+        { $skip: (page - 1) * limit }, { $limit: limit },
+        { $project: { title: 1, testCode: 1, isActive: 1, isPublic: 1, createdAt: 1, createdBy: 1,
+          questionCount: { $size: { $ifNull: ['$questions', []] } } } },
+      ]),
+    ]);
+    res.json({ success: true, bank, summary: { total, active, inactive: total - active },
+      tests, pagination: buildPaginationMeta(filtered, page, limit) });
   } catch (error) { next(error); }
 });
 

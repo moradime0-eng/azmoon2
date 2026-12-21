@@ -1,0 +1,22 @@
+<main class="usage" dir="rtl">
+  <a class="back" routerLink="/admin/testbanks">← بازگشت به بانک سؤال</a>
+  <header class="hero"><div><span class="eyebrow">گزارش بانک سؤال</span><h1>آزمون‌های استفاده‌کننده از این بانک</h1><p>{{ data?.bank?.title || 'در حال دریافت اطلاعات بانک' }}</p></div><div class="hero-icon" aria-hidden="true">▤</div></header>
+  <div class="notice">این گزارش آزمون‌هایی را نشان می‌دهد که بانک در تنظیمات آن‌ها ثبت شده است. تعداد سؤال‌های متعلق به بانک، روش انتخاب و تاریخچه آزمون‌های حذف‌شده در داده‌های فعلی ثبت نشده‌اند.</div>
+  <section class="stats" *ngIf="data" aria-label="خلاصه آزمون‌ها">
+    <article><span>آزمون‌های مرتبط</span><strong>{{ data.summary.total }}</strong></article>
+    <article><span>فعال</span><strong>{{ data.summary.active }}</strong></article>
+    <article><span>غیرفعال</span><strong>{{ data.summary.inactive }}</strong></article>
+  </section>
+  <section class="panel"><div class="panel-heading"><div><h2>فهرست آزمون‌ها</h2><p>جست‌وجو و بررسی ارتباط‌های ثبت‌شده</p></div></div>
+    <form class="filters" (ngSubmit)="load(true)"><label>نام آزمون<input [(ngModel)]="search" name="search" placeholder="جست‌وجو در عنوان آزمون"></label><label>وضعیت<select [(ngModel)]="status" name="status" (change)="load(true)"><option value="all">همه وضعیت‌ها</option><option value="active">فعال</option><option value="inactive">غیرفعال</option></select></label><label>ترتیب ایجاد<select [(ngModel)]="sortOrder" name="sortOrder" (change)="load(true)"><option value="desc">جدیدترین</option><option value="asc">قدیمی‌ترین</option></select></label><button type="submit">جست‌وجو</button></form>
+    <div class="message" role="status" *ngIf="loading">در حال دریافت آزمون‌ها…</div>
+    <div class="message error" role="alert" *ngIf="!loading && error">{{ error }} <button type="button" (click)="load()">تلاش مجدد</button></div>
+    <ng-container *ngIf="!loading && !error && data">
+      <div class="message" *ngIf="!data.tests.length">آزمونی با این شرایط یافت نشد.</div>
+      <a class="exam" *ngFor="let test of data.tests" [routerLink]="['/admin/tests', test._id]">
+        <span class="exam-icon" aria-hidden="true">▤</span><span class="exam-main"><strong>{{ test.title }}</strong><small>کد: {{ test.testCode || 'ثبت نشده' }} · {{ test.questionCount }} سؤال در آزمون</small><small>ایجاد: {{ test.createdAt | date:'yyyy/MM/dd' }} · سازنده: {{ test.createdBy || 'نامشخص' }}</small></span><span class="badge" [class.inactive]="test.isActive === false">{{ test.isActive === false ? 'غیرفعال' : 'فعال' }}</span><span class="arrow">‹</span>
+      </a>
+      <div class="pagination" *ngIf="data.pagination.totalPages > 1"><button type="button" [disabled]="page <= 1" (click)="changePage(-1)">قبلی</button><span>صفحه {{ page }} از {{ data.pagination.totalPages }}</span><button type="button" [disabled]="page >= data.pagination.totalPages" (click)="changePage(1)">بعدی</button></div>
+    </ng-container>
+  </section>
+</main>
