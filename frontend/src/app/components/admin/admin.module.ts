@@ -56,6 +56,8 @@ import { SurveyResponsesComponent } from "./survey-management/survey-responses/s
 import { QuestionsCompletePipe } from "../pipes/questions-complete.pipe";
 import { JalaliDatePipe } from "../pipes/jalali-date-pip";
 
+import { BankUsageComponent } from "./bank-usage/bank-usage.component";
+
 const routes: Routes = [
   { path: "", component: AdminDashboardComponent },
   { path: "dashboard", component: AdminDashboardComponent },
@@ -64,6 +66,7 @@ const routes: Routes = [
   { path: "testbanks", component: TestBankListComponent },
   { path: "testbanks/new", component: TestBankDefinitionComponent },
   { path: "testbanks/edit/:id", component: TestBankDefinitionComponent },
+  { path: "testbanks/:id/usage", component: BankUsageComponent },
   { path: "testbanks/:id/datasets", component: TestBankDatasetComponent },
 
   // Tests
@@ -97,6 +100,7 @@ const routes: Routes = [
     QuestionDialogComponent,
     ParticipantDialogComponent,
 
+    BankUsageComponent,
     TestBankListComponent,
     TestBankDefinitionComponent,
     TestBankDatasetComponent,

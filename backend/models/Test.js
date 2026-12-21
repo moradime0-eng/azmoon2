@@ -137,6 +137,7 @@ const testSchema = new mongoose.Schema(
 testSchema.index({ isActive: 1, startTime: 1 });
 testSchema.index({ isPublic: 1, isActive: 1, startTime: 1 });
 testSchema.index({ testGroupId: 1 });
+testSchema.index({ testBankId: 1, createdAt: -1, _id: -1 });
 testSchema.index({ category: 1, isPublic: 1, isActive: 1 });
 testSchema.index({ organization: 1, isActive: 1 });
 testSchema.index({ testCode: 1 }, { sparse: true });
