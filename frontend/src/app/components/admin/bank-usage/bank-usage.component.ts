@@ -35,5 +35,9 @@ export class BankUsageComponent implements OnInit {
       error: () => { if (request === this.requestNumber) { this.loading = false; this.error = 'دریافت اطلاعات ممکن نشد. دوباره تلاش کنید.'; } }
     });
   }
+  formatDate(value: string): string {
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? '—' : date.toLocaleDateString('fa-IR');
+  }
   changePage(offset: number): void { this.page += offset; this.load(); }
 }
